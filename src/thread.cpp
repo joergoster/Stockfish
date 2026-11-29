@@ -307,21 +307,12 @@ void ThreadPool::start_thinking(const OptionsMap&  options,
     increaseDepth = true;
 
     Search::RootMoves rootMoves;
-    const auto        legalmoves = MoveList<LEGAL>(pos);
 
-    for (const auto& uciMove : limits.searchmoves)
-    {
-        auto move = UCIEngine::to_move(pos, uciMove);
-
-        // Add only legal moves and only once!
-        if (std::find(legalmoves.begin(), legalmoves.end(), move) != legalmoves.end()
-            && !std::count(rootMoves.begin(), rootMoves.end(), move))
+    for (const auto& move : MoveList<LEGAL>(pos))
+        if (limits.searchmoves.empty()
+           || std::find(limits.searchmoves.begin(), limits.searchmoves.end(),
+                        UCIEngine::to_string(move, pos.is_chess960())) != limits.searchmoves.end())
             rootMoves.emplace_back(move);
-    }
-
-    if (rootMoves.empty())
-        for (const auto& m : legalmoves)
-            rootMoves.emplace_back(m);
 
     Tablebases::Config tbConfig = Tablebases::rank_root_moves(options, pos, rootMoves);
 

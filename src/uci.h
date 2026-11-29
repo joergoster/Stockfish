@@ -46,10 +46,10 @@ class UCIEngine {
     static int         to_cp(Value v, const Position& pos);
     static std::string format_score(const Score& s);
     static std::string square(Square s);
-    static std::string move(Move m, bool chess960 = false);
     static std::string wdl_from_value(Value v, const Position& pos);
     static std::string wdl_from_search(const u64 w, const u64 d, const u64 l);
     static std::string to_lower(std::string str);
+    static std::string to_string(Move m, bool chess960 = false);
     static Move        to_move(const Position& pos, std::string str);
 
     template<typename T>

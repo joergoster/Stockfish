@@ -228,7 +228,7 @@ void Search::Worker::start_searching() {
     {
         main_manager()->updates.onUpdateNoMoves(
           {0, {rootPos.checkers() ? -VALUE_MATE : VALUE_DRAW, rootPos}});
-        main_manager()->updates.onBestmove(UCIEngine::move(Move::none()), "");
+        main_manager()->updates.onBestmove(UCIEngine::to_string(Move::none()), "");
         return;
     }
 
@@ -270,9 +270,9 @@ void Search::Worker::start_searching() {
     // In rare cases, output_pv() may change the ponder move through syzygy_extend_pv()
     std::string ponder;
     if (bestThread->rootMoves[0].pv.size() > 1)
-        ponder = UCIEngine::move(bestThread->rootMoves[0].pv[1], rootPos.is_chess960());
+        ponder = UCIEngine::to_string(bestThread->rootMoves[0].pv[1], rootPos.is_chess960());
 
-    auto bestmove = UCIEngine::move(bestThread->rootMoves[0].pv[0], rootPos.is_chess960());
+    auto bestmove = UCIEngine::to_string(bestThread->rootMoves[0].pv[0], rootPos.is_chess960());
     main_manager()->updates.onBestmove(bestmove, ponder);
 }
 
@@ -1187,7 +1187,7 @@ moves_loop:  // When in check, search starts here
             if (main_manager()->newPVIdx && moveCount == 1)
             {
                 main_manager()->updates.onIter(
-                  {UCIEngine::move(move, pos.is_chess960()), moveCount + pvIdx});
+                  {UCIEngine::to_string(move, pos.is_chess960()), moveCount + pvIdx});
 
                 main_manager()->newPVIdx = false;
             }
@@ -1195,7 +1195,7 @@ moves_loop:  // When in check, search starts here
                      && now() - main_manager()->lastInfoCurrmove > 200)
             {
                 main_manager()->updates.onIter(
-                  {UCIEngine::move(move, pos.is_chess960()), moveCount + pvIdx});
+                  {UCIEngine::to_string(move, pos.is_chess960()), moveCount + pvIdx});
 
                 main_manager()->lastInfoCurrmove = now();
             }
@@ -2352,7 +2352,7 @@ void SearchManager::output_pv(Search::Worker&           worker,
 
         std::string pv;
         for (Move m : usePreviousScore ? rootMoves[i].previousPV : rootMoves[i].pv)
-            pv += UCIEngine::move(m, pos.is_chess960()) + " ";
+            pv += UCIEngine::to_string(m, pos.is_chess960()) + " ";
 
         // Remove last whitespace
         if (!pv.empty())

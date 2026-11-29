@@ -682,9 +682,16 @@ std::string UCIEngine::square(Square s) {
     return std::string{char('a' + file_of(s)), char('1' + rank_of(s))};
 }
 
-std::string UCIEngine::move(Move m, bool chess960) {
+std::string UCIEngine::to_lower(std::string str) {
+    std::transform(str.begin(), str.end(), str.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+
+    return str;
+}
+
+std::string UCIEngine::to_string(Move m, bool chess960) {
     if (m == Move::none())
-        return "(none)";
+        return "(none)"; // non-UCI
 
     if (m == Move::null())
         return "0000";
@@ -703,20 +710,15 @@ std::string UCIEngine::move(Move m, bool chess960) {
     return move;
 }
 
-
-std::string UCIEngine::to_lower(std::string str) {
-    std::transform(str.begin(), str.end(), str.begin(),
-                   [](unsigned char c) { return std::tolower(c); });
-
-    return str;
-}
-
 Move UCIEngine::to_move(const Position& pos, std::string str) {
     str = to_lower(str);
 
     for (const auto& m : MoveList<LEGAL>(pos))
-        if (str == move(m, pos.is_chess960()))
+        if (str == to_string(m, pos.is_chess960()))
             return m;
+
+    if (str == "0000")
+        return Move::null();
 
     return Move::none();
 }

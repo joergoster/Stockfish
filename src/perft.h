@@ -50,8 +50,9 @@ u64 perft(Position& pos, Depth depth) {
             nodes += cnt;
             pos.undo_move(m);
         }
+
         if (Root)
-            sync_cout << UCIEngine::move(m, pos.is_chess960()) << ": " << cnt << sync_endl;
+            sync_cout << UCIEngine::to_string(m, pos.is_chess960()) << ": " << cnt << sync_endl;
     }
     return nodes;
 }
