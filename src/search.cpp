@@ -384,14 +384,25 @@ bool Search::Worker::iterative_deepening() {
             selDepth = 1;
 
             // Reset aspiration window starting size
-            delta     = 5 + threadIdx % 8 + std::abs(rootMoves[pvIdx].meanSquaredScore) / 10193;
-            Value avg = rootMoves[pvIdx].averageScore;
-            alpha     = std::max(avg - delta, -VALUE_INFINITE);
-            beta      = std::min(avg + delta, VALUE_INFINITE);
+            if (rootDepth <= 2)
+            {
+                delta = 0;
+                alpha = -VALUE_INFINITE;
+                beta  =  VALUE_INFINITE;
 
-            // Adjust optimism based on root move's averageScore
-            optimism[us]  = 114 * avg / (std::abs(avg) + 85);
-            optimism[~us] = -optimism[us];
+                optimism[us] = optimism[~us] = VALUE_ZERO;
+            }
+            else
+            {
+                delta     = 5 + threadIdx % 8 + std::abs(rootMoves[pvIdx].meanSquaredScore) / 10193;
+                Value avg = rootMoves[pvIdx].averageScore;
+                alpha     = std::max(avg - delta, -VALUE_INFINITE);
+                beta      = std::min(avg + delta, VALUE_INFINITE);
+
+                // Adjust optimism based on root move's averageScore
+                optimism[us]  = 114 * avg / (std::abs(avg) + 85);
+                optimism[~us] = -optimism[us];
+            }
 
             // Start with a small aspiration window and, in the case of a fail
             // high/low, enlarge the window progressively.
@@ -1472,10 +1483,15 @@ moves_loop:  // When in check, search starts here
             (ss + 1)->pv = &pv;
             (ss + 1)->pv->clear();
 
+            // Make sure a root move is at least searched with a minimum
+            // depth of one ply (except the first iteration).
+            if (rootNode && rootDepth >= 2)
+                newDepth = std::max(newDepth, 1);
+
             // Extend move from transposition table if we are about to dive
             // into qsearch. Decisive score handling improves mate finding
             // and retrograde analysis.
-            if (move == ttData.move
+            else if (move == ttData.move
                 && ((is_valid(ttData.value) && is_decisive(ttData.value) && ttData.depth > 0)
                     || ttData.depth > 1))
                 newDepth = std::max(newDepth, 1);
