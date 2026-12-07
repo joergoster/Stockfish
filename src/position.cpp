@@ -1020,7 +1020,7 @@ void Position::do_move(Move                      m,
     }
 
     if (tt)
-        prefetch(tt->first_entry(adjust_key50(k)));
+        prefetch(tt->first_entry(k));
     // Update the key with the final value
     st->key = k;
 
@@ -1319,7 +1319,7 @@ Key Position::prefetch_key(Move m) const {
     if (captured || type_of(pc) == PAWN)
         return k;
 
-    return adjust_key50<true>(k);
+    return k;
 }
 
 // Helper used to do/undo a castling move. This is a bit
