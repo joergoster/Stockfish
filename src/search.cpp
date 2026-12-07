@@ -68,7 +68,7 @@ using namespace Search;
 
 namespace {
 
-// constexpr u64 NODES_LIMIT_OUTPUT = 10'000'000;
+constexpr int MAX_DTZ = 1 << 18;
 
 constexpr int SEARCHEDLIST_CAPACITY = 32;
 using SearchedList                  = ValueList<Move, SEARCHEDLIST_CAPACITY>;
@@ -369,11 +369,14 @@ bool Search::Worker::iterative_deepening() {
             if (mainThread)
                 mainThread->newPVIdx = true;
 
+            // Still needed?
             if (pvIdx == pvLast)
             {
                 pvFirst = pvLast;
                 for (pvLast++; pvLast < rootMoves.size(); pvLast++)
-                    if (rootMoves[pvLast].tbRank != rootMoves[pvFirst].tbRank)
+                    if (rootMoves[pvLast].tbRank != rootMoves[pvFirst].tbRank
+                      && ( (rootMoves[pvFirst].tbRank >  0 && rootMoves[pvLast].tbRank <= 0)
+                        || (rootMoves[pvFirst].tbRank == 0 && rootMoves[pvLast].tbRank <  0)))
                         break;
             }
 
@@ -447,8 +450,8 @@ bool Search::Worker::iterative_deepening() {
                 {
                     beta = (alpha + beta) / 2;
                     alpha = std::max(bestValue - delta, -VALUE_INFINITE);
-
                     failedHighCnt = 0;
+
                     if (mainThread)
                         mainThread->stopOnPonderhit = false;
                 }
@@ -1574,6 +1577,14 @@ moves_loop:  // When in check, search starts here
                 // we must take care to only do this for the first PV line.
                 if (moveCount > 1 && !pvIdx)
                     ++bestMoveChanges;
+
+                // If the root is a TB position and a repetition has already occured,
+                // all winning moves will be strictly ranked by their dtz values.
+                // However, if we find a mating line set the tbRank for this root move
+                // to its maximum!
+                if (tbConfig.rootInTB && is_mate(rm.score)
+                    && rm.tbRank < MAX_DTZ)
+                    rm.tbRank = MAX_DTZ;
             }
             else
                 // All other moves but the PV are set to the lowest value: this

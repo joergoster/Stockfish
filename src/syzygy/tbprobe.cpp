@@ -1846,8 +1846,7 @@ bool Tablebases::root_probe(Position&                    pos,
         // Losing moves are ranked equally unless a 50-move draw is in sight.
         int r    = dtz > 0 ? (dtz + cnt50 <= 99 && !rep ? MAX_DTZ - (rankDTZ ? dtz : 0)
                                                         : MAX_DTZ / 2 - (dtz + cnt50))
-                 : dtz < 0 ? (-dtz * 2 + cnt50 < 100 ? -MAX_DTZ - (rankDTZ ? dtz : 0)
-                                                     : -MAX_DTZ / 2 + (-dtz + cnt50))
+                 : dtz < 0 ? -MAX_DTZ - (rankDTZ ? dtz : 0)
                            : 0;
         m.tbRank = r;
 

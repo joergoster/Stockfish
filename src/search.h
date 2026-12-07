@@ -139,7 +139,8 @@ struct RootMove {
     bool operator==(const Move& m) const { return pv[0] == m; }
     // Sort in descending order
     bool operator<(const RootMove& m) const {
-        return m.score != score ? m.score < score : m.previousScore < previousScore;
+        return m.tbRank != tbRank ? m.tbRank < tbRank :
+                 m.score != score ? m.score < score   : m.previousScore < previousScore;
     }
 
     u64         effort           = 0;
