@@ -1513,10 +1513,10 @@ moves_loop:  // When in check, search starts here
         // principal variation or transposition table.
         if (threads.stop.load(std::memory_order_relaxed))
         {
-            // At root, reset scores of this PV line and all remaining
-            // root moves, as they cannot be trusted!
+            // At root, reset scores of all remaining root moves,
+            // as they cannot be trusted!
             if (rootNode)
-                for (size_t i = pvIdx; i < rootMoves.size(); i++)
+                for (size_t i = pvIdx + 1; i < rootMoves.size(); i++)
                     rootMoves[i].score = -VALUE_INFINITE;
 
             return VALUE_ZERO;
