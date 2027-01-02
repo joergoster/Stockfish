@@ -2311,6 +2311,11 @@ void syzygy_extend_pv(const OptionsMap&         options,
         if (!config.rootInTB || config.cardinality > 0)
             break;
 
+        // It makes hardly sense trying to construct mates above 100 moves
+        // from dtz info alone. (This also avoids overflow of PVMoves' length.)
+        if (ply == 200)
+            break;
+
         ply++;
 
         Move& pvMove = legalMoves[0].pv[0];
